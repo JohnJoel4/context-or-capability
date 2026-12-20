@@ -1,0 +1,5 @@
+numpy
+scipy
+matplotlib
+llama-cpp-python==0.3.38   # only for the CPU cross-check (scripts/run_cpu.sh)
+# optional: openai>=1.0 for OpenAI-compatible endpoints (key from env OPENAI_API_KEY)
