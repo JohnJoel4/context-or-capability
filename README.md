@@ -3,7 +3,7 @@
 Code, data and every raw model output for the paper
 **"Context or Capability? Does Better Context Beat a Bigger Model?"** by John Joel Mota.
 
-- Preprint on Zenodo: [doi.org/10.5281/zenodo.25470063](https://doi.org/10.5281/zenodo.25470063)
+- Preprint on Zenodo: [doi.org/10.5281/zenodo.25470207](https://doi.org/10.5281/zenodo.25470207)
 - Paper: [`paper_context_or_capability.pdf`](paper_context_or_capability.pdf)
   (anonymous review build: [`paper_context_or_capability_anonymous.pdf`](paper_context_or_capability_anonymous.pdf))
 - Analysis plan, written and committed before the full runs: [`PREREG.md`](PREREG.md)
@@ -106,8 +106,8 @@ scripts/    run_gpu.ps1, run_cpu.sh, fetch_models.py
   title     = {Context or Capability? Does Better Context Beat a Bigger Model?},
   year      = {2026},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.25470063},
-  url       = {https://doi.org/10.5281/zenodo.25470063}
+  doi       = {10.5281/zenodo.25470207},
+  url       = {https://doi.org/10.5281/zenodo.25470207}
 }
 ```
 

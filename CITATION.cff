@@ -18,6 +18,6 @@ preferred-citation:
   year: 2026
   publisher:
     name: Zenodo
-  doi: "10.5281/zenodo.25470063"
-  url: "https://doi.org/10.5281/zenodo.25470063"
+  doi: "10.5281/zenodo.25470207"
+  url: "https://doi.org/10.5281/zenodo.25470207"
 keywords: [context engineering, retrieval-augmented generation, long context, knowledge conflicts, abstention, small language models, LLM evaluation]
