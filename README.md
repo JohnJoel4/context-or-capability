@@ -36,7 +36,7 @@ know any answer from pre-training. Every answer is one integer and is scored exa
 - **H3, supported.** Source and date tags raised conflict accuracy for all 9 model runs, from 47.5% to 99% for Qwen3 8B but only from 45% to 52.5% for Qwen3 1.7B.
 - **H4, not supported.** Asking models to list missing information first (7 models) raised refusals on wrong retrieval for Qwen3 1.7B (55.5% to 78.5%) and Gemma 4 E2B (69.5% to 77.5%), but lowered them for Qwen3 8B (97.5% to 88%), which stated an assumption and answered with it. It did not raise abstention on unanswerable questions for any model, and it cost nothing on clean context.
 - **No model ever flagged a stale document as outdated.** Every GPU model returned the old value in 97.5 to 100% of answers, even with the 2021 to 2023 date shown.
-- **Without dates, models pick the version listed last** (8 of 9 runs, 62 to 92%, exploratory).
+- **Without dates, most models favour the version listed last** (8 of 9 runs, 62 to 92%; Qwen3.5 4B shows no preference; exploratory).
 - **Noise floor:** a repeated Qwen3 8B run reproduced 99.8% of answers exactly.
 
 ![All models and contexts](paper/figures/fig2_heatmap.png)

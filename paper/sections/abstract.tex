@@ -11,7 +11,7 @@ an 8B model whenever the 8B model's context is missing the fact, stale, wrongly 
 (0\% for every model at every size) or holds undated conflicting versions (47.5\%); it
 matches the 8B model when the fact is present but buried or noisy, the one failure type that
 scale repairs (1.7B$\to$8B: +38 and +19 points). Source and date tags lift conflict accuracy
-for every model, from 47.5\% to 99\% at 8B but only to 52.5\% at 1.7B. Without dates, models
-pick whichever version is listed last. No model flags a stale document as outdated, and a prompt asking models to list missing information first helps two smaller models refuse wrongly retrieved documents but leads a larger one to state an assumption and answer anyway. For these
+for every model, from 47.5\% to 99\% at 8B but only to 52.5\% at 1.7B. Without dates, 8 of 9 model runs
+favour whichever version is listed last. No model flags a stale document as outdated, and a prompt asking models to list missing information first helps two smaller models refuse wrongly retrieved documents but leads a larger one to state an assumption and answer anyway. For these
 failure types, better context is the first lever and a bigger model the second.
 \end{abstract}
