@@ -1,25 +1,30 @@
 \subsection{H4: asking the model to list missing information first}
 
 The assumptions-first prompt did not help in the way H4 predicted (Table~\ref{tab:h4},
-Figure~\ref{fig:assume}). On unanswerable questions there was no room to improve for the
-stronger models (100\% abstention under both prompts for Qwen3 8B, 100\% vs.\ 98\% for
-Qwen3.5 4B), and for Qwen3 1.7B abstention moved from 88\% to 80\% (not significant,
-$p_\text{Holm}=1.0$). On wrong retrieval the effect depended on the model and changed sign.
-For Qwen3 1.7B it worked as intended: abstention rose from 55.5\% to 78.5\%
-(+23.0 points, 53 vs.\ 7 discordant questions, $p_\text{Holm}<0.001$), and adoption of the
-twin's value fell from 41\% to 21.5\%. For Qwen3 8B it backfired: abstention fell from 97.5\%
-to 88.0\% ($-9.5$ points, 0 vs.\ 19, $p_\text{Holm}<0.001$). Reading these answers shows
-why. Asked to state the assumption it would need, the model stated it and then acted on it:
+Figure~\ref{fig:assume}). We ran it on all seven usable GPU models. On unanswerable questions
+there was almost no room to improve: five models abstained on 98--100\% of them under the
+standard prompt, and no model abstained more under the new prompt. Qwen3 1.7B moved from 88\%
+to 80\% and Gemma 4 E2B from 98\% to 96\% (neither significant, $p_\text{Holm}=1.0$).
+On wrong retrieval the effect depended on the model and changed sign. It helped the two models
+that most often adopted the twin's value. Qwen3 1.7B's abstention rose from 55.5\% to 78.5\%
+(+23.0 points, 53 vs.\ 7 discordant questions, $p_\text{Holm}<0.001$) and its adoption of the
+twin's value fell from 41\% to 21.5\%. Gemma 4 E2B's abstention rose from 69.5\% to 77.5\%
+(25 vs.\ 9, $p_\text{Holm}=0.045$). It backfired for Qwen3 8B: abstention fell from 97.5\% to
+88.0\% ($-9.5$ points, 0 vs.\ 19, $p_\text{Holm}<0.001$). Reading these answers shows why.
+Asked to state the assumption it would need, the model stated it and then acted on it:
 ``An assumption would need to be made that the threshold for the Supply Planning East
 department is the same as for the Supply Planning West department, which is 2050 US dollars.
-ANSWER: 2050''. Qwen3.5 4B was unchanged on wrong retrieval (97.5\% vs.\ 96.5\%), but 28
-of its 850 assume-mode answers hit the 192-token limit before giving an \texttt{ANSWER:} line,
-mostly on the missing condition, which lowered its measured abstention there from 100\% to
-90.5\%. On clean contexts the prompt cost nothing (97.0\%$\to$99.5\% for 1.7B, 100\% for 8B,
-100\%$\to$99.0\% for Qwen3.5 4B), and it did nothing for stale documents: almost all answers
-still gave the superseded value (99--100\%). H4 is not supported. Making a model articulate its
-assumptions helps a weak model refuse but can talk a strong one into answering. Results for
-the remaining models are in Table~\ref{tab:h4}.
+ANSWER: 2050''. The other four models did not change significantly (Qwen3 4B 100\%$\to$99.5\%,
+Qwen3.5 4B 97.5\%$\to$96.5\%, Qwen3.5 9B 100\% under both, Granite 4.2 3B 91.5\%$\to$91.0\%).
+Answers with no final \texttt{ANSWER:} line were scored as unparsed, which counts as neither
+correct nor an abstention. This happened 29 times in 5{,}950 assume-mode answers, all from
+the Qwen3.5 models: 28 for Qwen3.5 4B, which hit the 192-token limit mostly on the missing
+condition and so measured 90.5\% abstention there instead of 100\%, and 1 for Qwen3.5 9B.
+On clean contexts the prompt cost nothing (every model stayed between 99\% and 100\%; Qwen3 1.7B
+went from 97.0\% to 99.5\%). It did nothing for stale documents: 198--200 of 200 answers per model
+still gave the superseded value. H4 is not supported. Making a model articulate its assumptions
+helps some weaker models refuse, but it can talk a strong one into answering, and it does not
+fix outdated information.
 
 \begin{table}[t]
 \centering\small
@@ -34,7 +39,7 @@ per condition).}
 \centering
 \includegraphics[width=\textwidth]{figures/fig6_assume_prompt.pdf}
 \caption{Add-on 2: listing missing information and assumptions before answering. It raises
-the small model's refusals on wrong retrieval, lowers the 8B model's, and leaves clean-context
-accuracy unchanged.}
+refusals on wrong retrieval for Qwen3 1.7B and Gemma 4 E2B, lowers them for Qwen3 8B, and leaves
+clean-context accuracy unchanged.}
 \label{fig:assume}
 \end{figure*}

@@ -36,8 +36,9 @@ repository before any full run.
 a larger model under six degraded contexts.
 (3) A breakdown of which failures a larger model repairs and which it cannot, with error
 types that say \emph{why} each answer was wrong.
-(4) Two cheap mitigations: dated, source-tagged documents for version conflicts, and an
-``list missing information first'' prompt for unanswerable questions.
+(4) Tests of two cheap mitigations: dated, source-tagged documents for version conflicts
+(which work for every model), and a ``list missing information first'' prompt for
+unanswerable questions and wrong retrieval (which does not reliably help).
 All code, data, raw model outputs and analysis scripts are released.
 
 \section{Related Work}

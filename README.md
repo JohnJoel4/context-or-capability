@@ -34,6 +34,7 @@ know any answer from pre-training. Every answer is one integer and is scored exa
 - **H1, supported for 4 of 6 conditions.** Qwen3 1.7B with the clean pack (97.5%) beat Qwen3 8B under missing, stale and wrong-retrieval context (0%) and undated conflicts (47.5%), all Holm p < 0.001. It did not beat 8B under buried (100%) or noisy (98.5%) context.
 - **H2, supported.** From 1.7B to 8B, scale added +38 points on buried and +19 on noisy context, and nothing when the fact was absent (0/200 at every size).
 - **H3, supported.** Source and date tags raised conflict accuracy for all 9 model runs, from 47.5% to 99% for Qwen3 8B but only from 45% to 52.5% for Qwen3 1.7B.
+- **H4, not supported.** Asking models to list missing information first (7 models) raised refusals on wrong retrieval for Qwen3 1.7B (55.5% to 78.5%) and Gemma 4 E2B (69.5% to 77.5%), but lowered them for Qwen3 8B (97.5% to 88%), which stated an assumption and answered with it. It did not raise abstention on unanswerable questions for any model, and it cost nothing on clean context.
 - **No model ever flagged a stale document as outdated.** Every GPU model returned the old value in 97.5 to 100% of answers, even with the 2021 to 2023 date shown.
 - **Without dates, models pick the version listed last** (8 of 9 runs, 62 to 92%, exploratory).
 - **Noise floor:** a repeated Qwen3 8B run reproduced 99.8% of answers exactly.
@@ -44,6 +45,8 @@ know any answer from pre-training. Every answer is one integer and is scored exa
 |---|---|
 | ![Scaling](paper/figures/fig3_scaling.png) | ![Dated memory](paper/figures/fig5_dated_memory.png) |
 | ![Errors](paper/figures/fig4_errors.png) | ![Conflict order](paper/figures/fig7_conflict_order.png) |
+
+![Assumptions-first prompt](paper/figures/fig6_assume_prompt.png)
 
 Every number above is produced by `src/score.py` from `results/raw/` and is stored in
 `results/summary.json`.
