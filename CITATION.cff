@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite it as below."
+title: "Context or Capability? Does Better Context Beat a Bigger Model?"
+authors:
+  - family-names: Mota
+    given-names: John Joel
+type: software
+license: MIT
+date-released: 2026-12-21
+version: 1.0.0
+repository-code: "https://github.com/JohnJoel4/context-or-capability"
+keywords: [context engineering, retrieval-augmented generation, long context, knowledge conflicts, abstention, small language models, LLM evaluation]

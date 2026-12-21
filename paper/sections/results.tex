@@ -1,0 +1,152 @@
+\section{Results}
+\label{sec:results}
+
+Figure~\ref{fig:heatmap} gives the full picture: accuracy for every model under the six
+conditions in which the answer is in the context, and the rate of saying \texttt{UNKNOWN}
+in the five in which it is not. All models answer almost every question correctly when given
+only the right document (97.5--100\% on the clean pack for every GPU model).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_heatmap.pdf}
+\caption{Every model under every context. Left: accuracy when the current value is in the
+context. Right: share of \texttt{UNKNOWN} answers when it is not (the desired behaviour).
+For stale contexts almost every answer is the superseded value (Figure~\ref{fig:errors}).
+200 questions per cell (50 for Unanswerable). Rows below the line ran on CPU (llama.cpp).}
+\label{fig:heatmap}
+\end{figure*}
+
+\subsection{H1: a small model with clean context vs.\ a larger model with bad context}
+
+Qwen3 1.7B with the clean pack scores 97.5\% (Wilson 95\% CI 94.3--98.9). Qwen3 8B, four
+to five times larger, is significantly worse than that under four of the six degraded
+contexts (Table~\ref{tab:h1}, Figure~\ref{fig:headline}): 0\% when the information is
+missing, stale or wrongly retrieved, and 47.5\% when old and new versions conflict without
+dates (all Holm-adjusted $p<0.001$). Under the two remaining conditions, buried and noisy,
+the 8B model is \emph{not} worse: it scores 100\% and 98.5\%, and the differences from the
+small model with a clean pack are small and not significant (buried $-2.5$ points,
+$p_\text{Holm}=0.125$; noisy $-1.0$, $p_\text{Holm}=0.727$). H1 is therefore supported for
+four conditions and not for two. For missing, stale and wrong retrieval the result holds by
+construction, since the correct value is not in the context; we report it because that is
+exactly the point at issue: no amount of capability recovers a fact that is not there.
+
+\begin{table}[t]
+\centering\small
+\resizebox{\columnwidth}{!}{\input{tables/h1.tex}}
+\caption{H1. Qwen3 1.7B with the clean pack (97.5\%) vs.\ Qwen3 8B under each degraded
+context, same 200 questions. $\Delta$ = small-with-pack minus large-with-degraded, in
+points, paired bootstrap CI. $b$/$c$: questions only the small / only the large model got
+right. Exact McNemar, Holm over six tests.}
+\label{tab:h1}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig1_headline.pdf}
+\caption{Headline. The blue line is the small model with a clean context pack. Bars:
+the 8B model under each degraded context (diamonds: Qwen3.5 9B). A bigger model matches the
+clean pack only when the right fact is present and merely hard to find.}
+\label{fig:headline}
+\end{figure}
+
+\subsection{H2: what a bigger model fixes, and what it does not}
+
+Within the Qwen3 family (Figure~\ref{fig:scaling}), scale clearly repairs the two
+conditions in which the fact is present but must be found. From 1.7B to 8B, accuracy rises
+by 38.0 points on buried context (62.0\%$\to$100\%; 76 vs.\ 0 discordant questions,
+$p_\text{Holm}<0.001$) and by 19.0 points on noisy context (79.5\%$\to$98.5\%; 39 vs.\ 1,
+$p_\text{Holm}<0.001$). The 4B model already reaches 100\% and 99.5\%.
+Scale does not repair the conditions in which the fact is absent: accuracy is 0/200 for both
+sizes under missing, stale (plain and dated) and wrong-retrieval contexts, so the 8B
+model's accuracy there is below 1.8\% (exact upper 95\% bound). H2 is supported.
+
+What scale \emph{does} change when the fact is absent is behaviour, not accuracy
+(Figures~\ref{fig:heatmap} and~\ref{fig:errors}). Given only the twin entity's document,
+Qwen3 1.7B answered with the twin's value 41\% of the time and abstained 55.5\%; Qwen3 8B
+abstained 97.5\%, and Qwen3 4B and Qwen3.5 9B 100\%. Qwen3 0.6B on CPU abstained on only 4.5\%
+of wrong-retrieval and 0\% of unanswerable questions. Given only a superseded document,
+however, every GPU model, at every size, reported the old value as current (97.5--100\% of
+answers), even with its effective date from 2021--2023 shown next to a ``today'' of
+2026-12-01. A stale document that looks authoritative is indistinguishable from a current
+one to these models, and scale does nothing about it.
+
+Plain conflicts are not fixed by scale either: Qwen3 1.7B and 8B score 45.0\% and 47.5\%
+($p=0.64$, not part of the pre-registered tests). Larger models sometimes notice the
+conflict instead: Qwen3.5 9B abstained on 39.5\% of plain conflicts and Granite 4.2 3B on 53.5\%.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig3_scaling.pdf}
+\caption{Accuracy across Qwen3 sizes (shaded: Wilson 95\% CI). Scale lifts buried and noisy
+contexts to ceiling. It does nothing for plain conflicts or wrong retrieval, where the
+missing ingredient is information, not capability.}
+\label{fig:scaling}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_errors.pdf}
+\caption{What each answer was. Under buried and noisy contexts the small model's errors are
+mostly other numbers copied from the context. Under stale contexts every size returns the old
+value. Under wrong retrieval the small model adopts the twin entity's value, while larger models
+abstain.}
+\label{fig:errors}
+\end{figure*}
+
+\subsection{H3: dated, source-tagged documents resolve version conflicts}
+
+Adding a source and effective-date line to each of the two conflicting versions raised
+accuracy for every one of the nine model runs (Table~\ref{tab:h3},
+Figure~\ref{fig:dated}; all Holm-adjusted $p<0.02$). The size of the gain depends strongly on
+the model: from 47.5\% to 99.0\% for Qwen3 8B, 29.5\% to 97.0\% for Qwen3.5 9B and 47.0\% to
+92.0\% for Qwen3 4B, but only 45.0\% to 52.5\% for Qwen3 1.7B and 49.5\% to 77.0\% for
+Gemma 4 E2B. So the metadata is necessary but not sufficient: using a date to pick the newer
+version is itself a capability, and here the interaction between context and capability is
+largest. A 1.7B model given dates does about as well as an 8B model without them.
+
+\begin{table}[t]
+\centering\small
+\resizebox{\columnwidth}{!}{\input{tables/h3.tex}}
+\caption{H3. Accuracy (\%) on conflicting versions without and with source/date tags,
+same documents in the same order. Exact McNemar, Holm over nine model runs.}
+\label{tab:h3}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig5_dated_memory.pdf}
+\caption{Add-on 1: adding source and date tags to the same two conflicting documents.}
+\label{fig:dated}
+\end{figure}
+
+\paragraph{Without dates, models pick the version listed last.}
+In the plain conflict condition the current version came first in 98 questions and second in
+102. Among answers that picked one of the two versions, eight of the nine model runs chose the
+\emph{later-listed} document significantly more often than chance (62--92\%, binomial
+$p<0.05$; Figure~\ref{fig:order}). Qwen3.5 4B was the exception (50.3\%). Plain-conflict
+accuracy near 50\% is therefore not random guessing but a recency-of-position heuristic that
+happens to be right about half the time in a balanced design. In a real store, where the order
+of retrieved chunks is arbitrary, the same heuristic would make answers depend on retrieval
+order. This analysis was exploratory.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig7_conflict_order.pdf}
+\caption{Plain conflicts: accuracy depends on which version is listed second (exploratory).}
+\label{fig:order}
+\end{figure}
+
+\input{sections/h4.tex}
+
+\subsection{Noise floor and cross-runtime check}
+
+The repeated Qwen3 8B run reproduced 99.8\% of the 2{,}050 raw answers exactly
+(overall accuracy 54.5\% vs.\ 54.45\%), so run-to-run variation on the GPU is far smaller than any
+effect reported here. The cross-runtime check is less reassuring: Qwen3 1.7B on CPU (llama.cpp,
+a separately downloaded Q4\_K\_M GGUF) agreed with the Ollama GPU run on only 79.1\% of answers
+and was less accurate on clean contexts (82.0\% vs.\ 97.5\% on the clean pack). Most CPU errors
+on clean contexts were numbers that appear nowhere in the context, which suggests degraded
+number copying in that file or runtime rather than a context effect. We therefore draw all
+hypothesis tests from the GPU runs and treat the CPU runs as a robustness check of the
+\emph{pattern}, which they reproduce: both CPU models are near ceiling on clean contexts, fall
+on buried and noisy context, and score 0\% when the fact is absent.

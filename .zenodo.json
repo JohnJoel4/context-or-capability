@@ -1,0 +1,23 @@
+{
+  "title": "context-or-capability: code and data for \"Context or Capability? Does Better Context Beat a Bigger Model?\"",
+  "upload_type": "software",
+  "description": "Code, data and all raw model outputs for the preprint \"Context or Capability? Does Better Context Beat a Bigger Model?\". A fictional company knowledge base (200 facts with exact integer answers, 50 unanswerable questions) is asked under 11 context conditions (clean pack, buried, noisy, stale, conflicting, wrong retrieval, missing, and dated variants) across seven local open models from 1.7B to 9B parameters plus a CPU cross-check. Includes the generator, the runner (Ollama, llama.cpp, OpenAI-compatible), the analysis plan written before the runs, the scoring and statistics script, figure scripts and the paper source.",
+  "creators": [
+    {
+      "name": "Mota, John Joel",
+      "affiliation": "Independent Researcher"
+    }
+  ],
+  "keywords": [
+    "context engineering",
+    "retrieval-augmented generation",
+    "long context",
+    "knowledge conflicts",
+    "abstention",
+    "small language models",
+    "LLM evaluation"
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "language": "eng"
+}

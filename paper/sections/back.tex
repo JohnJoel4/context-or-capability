@@ -1,0 +1,64 @@
+\section{Discussion}
+
+\paragraph{Is the thesis true?}
+In this setting, mostly yes, with one clear exception. Most of the failures we induced were
+context failures in the plain sense: the model could read and copy the answer perfectly well
+(every GPU model scored 97.5--100\% with a clean pack), and it failed only because the right
+information was absent, out of date, contradicted, or replaced by a look-alike. For those
+failures (missing, stale, wrong retrieval and undated conflict) going from 1.7B to 8--9B
+parameters bought nothing in accuracy. The exception is \emph{findability}: when the right
+fact was present but buried among 50 other documents or mixed with near-duplicates, the
+small model failed often and the larger models did not. That part of the problem is a
+capability problem, and a larger model, or more likely better ranking and filtering, solves it.
+
+\paragraph{Capability still matters, as a multiplier on good context.}
+The two places where scale helped beyond findability both involve \emph{using} context
+signals: refusing to answer from the wrong entity's document (abstention rose from 55.5\% to
+97.5--100\%), and using effective dates to choose between versions (dated-conflict accuracy
+52.5\% at 1.7B vs.\ 99.0\% at 8B). Good metadata is worth more to a stronger model. In
+practice the two levers are complements: dates and sources must be in the context
+\emph{and} the model must be able to use them.
+
+\paragraph{Practical reading.}
+For an organisation's assistant, the results suggest an order of work. First, make sure
+the current fact is retrievable at all, and remove or mark superseded versions: no model in
+our study could tell a stale document was stale, even with its date next to today's.
+Second, attach effective dates and sources to every chunk. Third, retrieve few, relevant
+chunks rather than many. Only then is a larger model the next lever, mainly to tolerate long
+or noisy context and to abstain on look-alike documents.
+
+\section{Limitations}
+
+The knowledge base is synthetic and simple: every answer is one integer stated in one
+sentence, and questions need no reasoning or combination of facts. Real documents are
+longer, messier and contain tables and exceptions, so absolute accuracies here are upper
+bounds, and the clean-pack ceiling will be lower in practice. The ``buried'' condition uses
+about 1.9k tokens and one gold position (the middle); longer inputs and other positions would
+likely separate the models more \citep{liu-etal-2024-lost,hsieh-etal-2024-ruler}. We tested
+seven open models from 1.7B to 9B parameters at 4-bit quantisation, all with greedy decoding
+and thinking turned off; frontier-scale models and reasoning modes may behave differently,
+particularly on stale and conflicting documents. The installed \texttt{qwen3:4b} tag turned
+out to be a thinking-only build that ignored the no-thinking setting; its run was excluded and
+replaced by the \texttt{qwen3:4b-instruct-2507} build (Appendix~\ref{app:exclusion}). The CPU
+cross-check of Qwen3 1.7B differed noticeably from the GPU run, so runtime and quantisation
+details can matter at small scale. The stale condition is designed so that the correct value
+is unobtainable; it measures whether models flag outdated information, which a single
+question-and-answer turn gives them little reason to do. The position analysis of plain
+conflicts was not pre-registered. Each condition has 200 questions (50 unanswerable), enough
+for the large effects reported but not for small differences between strong models.
+
+\section{Conclusion}
+
+Holding questions fixed and changing only the context, we found that a 1.7B model with a
+clean context pack beat an 8B model whenever the 8B model's context lacked the current fact
+or contained an undated conflict, and matched it when the fact was merely hard to find. Scale
+fixed findability and improved abstention and the use of dates; it fixed nothing when the
+information itself was missing, stale, contradicted or wrong. For the failure types studied
+here, better context is the first lever and a bigger model the second.
+
+\section*{Reproducibility and AI-use statement}
+Code, the generated knowledge base, all raw model outputs, the analysis plan written before
+the runs, and the scripts that produce every number, table and figure are released under the
+MIT license. All runs used local open-weight models at zero API cost. AI assistants were used
+for coding support and editing; the author designed the study, checked the analysis and takes
+responsibility for the content.

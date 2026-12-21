@@ -1,0 +1,35 @@
+% Build:  pdflatex main && bibtex main && pdflatex main && pdflatex main
+% Anonymous review build: main_anon.tex (same content, [review] option, no author block).
+\documentclass[11pt]{article}
+\usepackage[final]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+
+\title{Context or Capability?\\Does Better Context Beat a Bigger Model?}
+
+\author{John Joel Mota \\
+  Independent Researcher \\
+  \texttt{github.com/JohnJoel4/context-or-capability}}
+
+\begin{document}
+\maketitle
+
+\input{sections/abstract}
+\input{sections/front}
+\input{sections/method}
+\input{sections/results}
+\input{sections/back}
+
+\bibliography{refs}
+
+\appendix
+\input{sections/appendix}
+
+\end{document}

@@ -90,73 +90,76 @@ def fig_headline(D):
     if not (D.has(SMALL) and D.has(LARGE)):
         return
     conds = DEGRADED
-    fig, ax = plt.subplots(figsize=(COL1, 2.25))
+    fig, ax = plt.subplots(figsize=(COL1, 2.3))
     ys = np.arange(len(conds))
     p, lo, hi = D.acc(SMALL, "clean_pack")
     ax.axvspan(100 * lo, 100 * hi, color=BLUE, alpha=0.12, lw=0, zorder=1)
     ax.axvline(100 * p, color=BLUE, lw=1.6, zorder=3)
-    ax.text(100 * p, -0.95, f"Qwen3 1.7B + clean pack: {100 * p:.0f}%", color=BLUE, ha="center",
-            va="bottom", fontsize=6.8, fontweight="bold")
+    ax.text(100 * p - 2, -0.75, f"Qwen3 1.7B + clean pack: {100 * p:.1f}%", color=BLUE, ha="right",
+            va="center", fontsize=6.8, fontweight="bold")
     for i, c in enumerate(conds):
         a, l, h = D.acc(LARGE, c)
         ax.barh(i, 100 * a, height=0.56, color=ORANGE, zorder=2)
         ax.errorbar(100 * a, i, xerr=[[100 * (a - l)], [100 * (h - a)]], fmt="none", ecolor=INK,
                     elinewidth=0.7, capsize=1.8, zorder=4)
-        ax.text(100 * h + 2, i, f"{100 * a:.0f}%", va="center", fontsize=6.8, color=INK)
+        ax.text(max(100 * h, 100 * a) + 2.5 if a < 0.9 else 100 * a - 3, i + (0 if a < 0.9 else 0.0),
+                f"{100 * a:.0f}%", va="center", ha="left" if a < 0.9 else "right", fontsize=6.8,
+                color=INK if a < 0.9 else "white", fontweight="bold" if a >= 0.9 else "normal")
+    others = [m for m in MODELS if m[0] in ("qwen3.5-9b",) and D.has(m[0])]
+    for m in others:
+        ax.scatter([100 * D.acc(m[0], c)[0] for c in conds], ys, marker="D", s=11, color=INK,
+                   zorder=5, label=m[1] + " + degraded context")
     ax.set_yticks(ys, [CLABEL[c] for c in conds])
     ax.invert_yaxis()
     ax.set_ylim(len(conds) - 0.5, -1.2)
     ax.set_xlim(0, 105)
     ax.set_xlabel("Accuracy (%), 200 questions, 95% CI")
-    ax.legend(handles=[Patch(color=ORANGE, label="Qwen3 8B + degraded context")],
-              loc="lower right", bbox_to_anchor=(1.0, -0.02))
+    h = [Patch(color=ORANGE, label="Qwen3 8B + degraded context")]
+    if others:
+        h.append(Line2D([], [], marker="D", ls="", color=INK, ms=3.2, label="Qwen3.5 9B + degraded context"))
+    ax.legend(handles=h, loc="upper center", bbox_to_anchor=(0.45, -0.2), ncol=1)
     xgrid(ax)
     save(fig, "fig1_headline")
 
 
 def fig_heatmap(D):
-    models = D.gpu_models() + [m for m in MODELS if m[0].endswith("-cpu") and D.has(m[0])]
-    conds = CONDS + ["unanswerable"]
-    M = np.full((len(models), len(conds)), np.nan)
-    for i, m in enumerate(models):
-        for j, c in enumerate(conds):
-            if c == "unanswerable":
-                M[i, j] = D.rate(m[0], c, "abstain")[0]
-            elif D.has(m[0], cond=c):
-                M[i, j] = D.acc(m[0], c)[0]
+    """Two panels: accuracy where the answer is in the context; abstention where it is not."""
     from matplotlib.colors import LinearSegmentedColormap
-    cmap = LinearSegmentedColormap.from_list("b", ["#f4f8fd"] + SEQ_BLUES)
-    fig, ax = plt.subplots(figsize=(COL2, 0.25 * len(models) + 1.25))
-    ax.imshow(100 * M, cmap=cmap, vmin=0, vmax=100, aspect="auto")
-    for i in range(M.shape[0]):
-        for j in range(M.shape[1]):
-            v = 100 * M[i, j]
-            if v == v:
-                ax.text(j, i, f"{v:.0f}", ha="center", va="center", fontsize=6.8,
+    models = D.gpu_models() + [m for m in MODELS if m[0].endswith("-cpu") and D.has(m[0])]
+    left = ["clean_pack", "clean_plain", "buried", "noisy", "conflict_dated", "conflict_plain"]
+    right = ["wrong_retrieval", "missing", "unanswerable", "stale_dated", "stale_plain"]
+    blues = LinearSegmentedColormap.from_list("b", ["#f4f8fd"] + SEQ_BLUES)
+    greens = LinearSegmentedColormap.from_list("g", ["#f3faf4", "#c4e6c9", "#8ccf96", "#4fb162", "#1d8f35", "#0b5e1f"])
+    fig, axes = plt.subplots(1, 2, figsize=(COL2, 0.24 * len(models) + 1.35),
+                             gridspec_kw={"width_ratios": [len(left), len(right)], "wspace": 0.06})
+    for ax, conds, cmap, what, title in (
+            (axes[0], left, blues, "correct", "Answer is in the context: accuracy (%)"),
+            (axes[1], right, greens, "abstain", "Answer is not in the context: says UNKNOWN (%)")):
+        M = np.array([[100 * D.rate(m[0], c, what)[0] for c in conds] for m in models])
+        ax.imshow(M, cmap=cmap, vmin=0, vmax=100, aspect="auto")
+        for i in range(M.shape[0]):
+            for j in range(M.shape[1]):
+                v = M[i, j]
+                ax.text(j, i, f"{v:.0f}", ha="center", va="center", fontsize=6.6,
                         color="white" if v >= 55 else INK)
-    ax.set_xticks(range(len(conds)), [CLABEL[c] + ("\n(abstain %)" if c == "unanswerable" else "") for c in conds],
-                  rotation=35, ha="right")
-    ax.set_yticks(range(len(models)), [m[1] for m in models])
-    ax.tick_params(length=0)
-    for s in ax.spines.values():
-        s.set_visible(False)
-    ax.set_xticks(np.arange(-0.5, len(conds)), minor=True)
-    ax.set_yticks(np.arange(-0.5, len(models)), minor=True)
-    ax.grid(which="minor", color="white", linewidth=1.5)
-    ax.tick_params(which="minor", length=0)
-    n_gpu = len(D.gpu_models())
-    if n_gpu < len(models):
-        ax.axhline(n_gpu - 0.5, color=INK, lw=0.8)
-    ax.axvline(1.5, color=INK, lw=0.6, ls=(0, (2, 2)))
-    ax.axvline(len(CONDS) - 4.5, color=INK, lw=0.6, ls=(0, (2, 2)))
-    ax.axvline(len(CONDS) - 0.5, color=INK, lw=0.6, ls=(0, (2, 2)))
-    ax.set_title("Accuracy (%) by model and context condition.  Grey band: correct value absent, "
-                 "so accuracy is 0 by design", fontsize=7, color=INK2, loc="left")
+        ax.set_xticks(range(len(conds)), [CLABEL[c] for c in conds], rotation=35, ha="right")
+        ax.set_title(title, fontsize=7.3, loc="left", color=INK)
+        ax.set_xticks(np.arange(-0.5, len(conds)), minor=True)
+        ax.set_yticks(np.arange(-0.5, len(models)), minor=True)
+        ax.grid(which="minor", color="white", linewidth=1.4)
+        ax.tick_params(which="both", length=0)
+        for sp in ax.spines.values():
+            sp.set_visible(False)
+        n_gpu = len(D.gpu_models())
+        if n_gpu < len(models):
+            ax.axhline(n_gpu - 0.5, color=INK, lw=0.9)
+    axes[0].set_yticks(range(len(models)), [m[1] for m in models])
+    axes[1].set_yticks([])
     save(fig, "fig2_heatmap")
 
 
 def fig_scaling(D):
-    fam = [m for m in MODELS if m[0] in ("qwen3-0.6b-cpu", "qwen3-1.7b", "qwen3-4b", "qwen3-8b") and D.has(m[0])]
+    fam = [m for m in MODELS if m[0] in ("qwen3-0.6b-cpu", "qwen3-1.7b", "qwen3-4b-instruct", "qwen3-8b") and D.has(m[0])]
     if len(fam) < 2:
         return
     conds = [("clean_pack", BLUE), ("noisy", AQUA), ("conflict_dated", VIOLET), ("buried", ORANGE),
@@ -167,26 +170,16 @@ def fig_scaling(D):
         v = [D.acc(m[0], c) for m in fam]
         y = [100 * a for a, _, _ in v]
         ax.fill_between(xs, [100 * l for _, l, _ in v], [100 * h for _, _, h in v], color=col, alpha=0.10, lw=0)
-        ax.plot(xs, y, color=col, lw=1.6, marker="o", ms=3.6, mec="white", mew=0.8)
-        ax.text(xs[-1] * 1.08, y[-1], CLABEL[c], color=INK, va="center", fontsize=6.5)
+        ax.plot(xs, y, color=col, lw=1.6, marker="o", ms=3.6, mec="white", mew=0.8, label=CLABEL[c])
     ax.set_xscale("log")
     ax.set_xticks(xs, [f"{x:g}B" for x in xs])
     ax.minorticks_off()
-    ax.set_xlim(xs[0] * 0.85, xs[-1] * 3.2)
+    ax.set_xlim(xs[0] * 0.85, xs[-1] * 1.18)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=3, handlelength=1.5, columnspacing=1)
     ax.set_ylim(-3, 103)
     ax.set_ylabel("Accuracy (%)")
     ax.set_xlabel("Qwen3 model size (0.6B on CPU, others GPU)")
     ygrid(ax)
-    # re-space overlapping end labels
-    texts = [t for t in ax.texts]
-    texts.sort(key=lambda t: t.get_position()[1])
-    last = -99
-    for t in texts:
-        x, y = t.get_position()
-        if y - last < 6:
-            y = last + 6
-            t.set_position((x, y))
-        last = y
     save(fig, "fig3_scaling")
 
 
@@ -219,10 +212,10 @@ def fig_errors(D):
         ax.tick_params(axis="y", length=0)
     axes[0].set_yticks(range(len(conds)), [CLABEL[c] for c in conds])
     axes[0].invert_yaxis()
-    fig.supxlabel("Share of 200 answers (%)", fontsize=7.5, y=0.06)
+    fig.supxlabel("Share of 200 answers (%)", fontsize=7.5, y=0.11)
     handles = [Patch(color=OUTCOME_COLORS[k], label=OUTCOME_LABEL[k]) for k in order if k != "unparsed"]
-    fig.legend(handles=handles, loc="lower center", ncol=6, bbox_to_anchor=(0.55, -0.1), handlelength=1, columnspacing=1)
-    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    fig.legend(handles=handles, loc="lower center", ncol=6, bbox_to_anchor=(0.53, -0.02), handlelength=1, columnspacing=1)
+    fig.tight_layout(rect=(0, 0.1, 1, 1))
     save(fig, "fig4_errors")
 
 

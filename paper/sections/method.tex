@@ -65,6 +65,32 @@ installed on the author's laptop. All ran through Ollama on an RTX~5070 Laptop G
 thinking mode off. As a cross-runtime check, Qwen3 0.6B and 1.7B (Q4\_K\_M GGUF) ran on a
 4-core cloud CPU with llama.cpp.
 
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Model & Ollama tag / file & Params$^\dagger$ \\
+\midrule
+Qwen3 1.7B & \texttt{qwen3:1.7b} & 2.0B \\
+Qwen3 4B & \texttt{qwen3:4b-instruct-2507} & 4.0B \\
+Qwen3 8B & \texttt{qwen3:8b} & 8.2B \\
+Qwen3.5 4B & \texttt{qwen3.5:4b} & 4.2B \\
+Qwen3.5 9B & \texttt{qwen3.5:9b} & 9.0B \\
+Gemma 4 E2B & \texttt{gemma4:e2b} & 4.6B \\
+Granite 4.2 3B & \texttt{granite4.2:3b} & 3.7B \\
+\midrule
+Qwen3 0.6B (CPU) & Qwen3-0.6B-Q4\_K\_M.gguf & 0.6B \\
+Qwen3 1.7B (CPU) & Qwen3-1.7B-Q4\_K\_M.gguf & 1.7B \\
+\bottomrule
+\end{tabular}
+\caption{Models. All Q4\_K\_M. GPU: Ollama 0.40.25, RTX 5070 Laptop (8\,GB). CPU: llama.cpp
+(llama-cpp-python 0.3.38), 4 threads. $^\dagger$Parameter count as reported by
+\texttt{ollama show} (includes embeddings; Gemma 4 E2B is a 2B-effective model).
+Exact tags, digests and file hashes are in the repository.}
+\label{tab:models}
+\end{table}
+
 \subsection{Scoring and statistics}
 Scoring is automatic (\texttt{src/score.py}). Dates are removed from the response;
 \texttt{UNKNOWN} before any number counts as an abstention; otherwise the first integer is

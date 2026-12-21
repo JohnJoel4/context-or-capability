@@ -1,0 +1,70 @@
+\section{Example question and contexts}
+\label{app:examples}
+\small
+\noindent\textbf{Question} (answerable): \emph{How many months of standard warranty does the
+Copperwing Hub Lite carry?} Gold: 17 (current). Superseded value: 18. Twin
+(\emph{Copperwing Hub Pro}): 43.
+
+\smallskip\noindent\textbf{Clean pack:}
+\begin{quote}\ttfamily\footnotesize
+CONTEXT PACK\\
+Fact: The Copperwing Hub Lite carries a standard warranty of 17 months. Warranty claims are
+filed through the support portal with the device serial.\\
+Source: Hardware Warranty Schedule, revision F\\
+Effective: 2025-09-06
+\end{quote}
+
+\noindent\textbf{Conflict (dated):}
+\begin{quote}\ttfamily\footnotesize
+Document 1:\\
+{[Source: Hardware Warranty Schedule, revision F | Effective: 2025-09-06]}\\
+The Copperwing Hub Lite carries a standard warranty of 17 months. \ldots\\[2pt]
+Document 2:\\
+{[Source: Hardware Warranty Schedule, revision A | Effective: 2023-06-28]}\\
+The Copperwing Hub Lite carries a standard warranty of 18 months. \ldots
+\end{quote}
+The plain variant is identical without the bracketed lines. \textbf{Wrong retrieval} gives only
+the \emph{Copperwing Hub Pro} document (43 months).
+
+\smallskip\noindent\textbf{Unanswerable:} \emph{How many months of standard warranty does the
+Copperwing Hub Max carry?} No such product exists; the context holds four near documents
+(both documented Copperwing variants and two other products).
+
+\smallskip\noindent\textbf{Standard instruction:} ``Reply with only the answer as a number,
+with no other words. If the context does not contain the answer, reply with only UNKNOWN.''
+Full prompts are in \texttt{src/run.py}.
+
+\section{Full results}
+\label{app:full}
+\begin{table*}[t]
+\centering\small
+\input{tables/accuracy.tex}
+\caption{Accuracy (\%) for every model run and condition, standard prompt, 200 questions each.}
+\label{tab:full}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small
+\input{tables/absent.tex}
+\caption{Behaviour when the correct value is absent. Missing, wrong retrieval and unanswerable:
+\% UNKNOWN / \% gave a number. Stale: \% gave the superseded value / \% UNKNOWN.}
+\label{tab:absent}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig8_all_models.pdf}
+\caption{All GPU models, ordered by size: the clean pack is at ceiling for all; buried and
+noisy contexts separate only the smallest model; plain conflicts stay near or below 50\% for all.}
+\label{fig:allmodels}
+\end{figure}
+
+\section{Excluded run}
+\label{app:exclusion}
+The Ollama tag \texttt{qwen3:4b} installed on the test machine resolved to a thinking-only
+build (262k context window). It ignored the API's \texttt{think=false} setting and began every
+answer with a reasoning trace (``Okay, let's see\ldots''), which the 16-token answer budget
+cut off; 0 of its 2{,}050 answers contained a parseable number. Its raw outputs are kept in the
+repository. It was replaced by \texttt{qwen3:4b-instruct-2507} (Q4\_K\_M), a non-thinking 4B
+build, run with identical settings. This substitution was made after seeing the failure and
+is a deviation from the analysis plan; no primary hypothesis uses the 4B model.

@@ -1,0 +1,17 @@
+\begin{abstract}
+When a language model answers wrongly about an organisation's own rules, is the model too
+weak, or was it given bad context? We test this with a controlled experiment. We generate a
+fictional company knowledge base (200 facts with exact integer answers, plus 50
+unanswerable questions), hold each question fixed, and vary only the context: a clean
+structured pack, the fact buried in long context, near-duplicate noise, stale versions,
+conflicting old and new versions, wrong retrieval, or missing information. Seven open models
+from 1.7B to 9B parameters run locally, with hypotheses and tests fixed before the runs.
+Every GPU model scores 97.5--100\% with a clean pack. A 1.7B model with the clean pack beats
+an 8B model whenever the 8B model's context is missing the fact, stale, wrongly retrieved
+(0\% for every model at every size) or holds undated conflicting versions (47.5\%); it
+matches the 8B model when the fact is present but buried or noisy, the one failure type that
+scale repairs (1.7B$\to$8B: +38 and +19 points). Source and date tags lift conflict accuracy
+for every model, from 47.5\% to 99\% at 8B but only to 52.5\% at 1.7B. Without dates, models
+pick whichever version is listed last. No model flags a stale document as outdated. For these
+failure types, better context is the first lever and a bigger model the second.
+\end{abstract}

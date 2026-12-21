@@ -21,7 +21,7 @@ MODELS = [  # (run name, label, params in billions, runtime)
     ("qwen3-0.6b-cpu", "Qwen3 0.6B (CPU)", 0.6, "llama.cpp CPU"),
     ("qwen3-1.7b-cpu", "Qwen3 1.7B (CPU)", 1.7, "llama.cpp CPU"),
     ("qwen3-1.7b", "Qwen3 1.7B", 1.7, "Ollama GPU"),
-    ("qwen3-4b", "Qwen3 4B", 4.0, "Ollama GPU"),
+    ("qwen3-4b-instruct", "Qwen3 4B", 4.0, "Ollama GPU"),
     ("qwen3-8b", "Qwen3 8B", 8.0, "Ollama GPU"),
     ("qwen3.5-4b", "Qwen3.5 4B", 4.0, "Ollama GPU"),
     ("qwen3.5-9b", "Qwen3.5 9B", 9.0, "Ollama GPU"),
@@ -30,6 +30,10 @@ MODELS = [  # (run name, label, params in billions, runtime)
 ]
 LABEL = {m[0]: m[1] for m in MODELS}
 LABEL["qwen3-8b-repeat"] = "Qwen3 8B (repeat)"
+LABEL["qwen3-4b"] = "Qwen3 4B (thinking-only build, excluded)"
+EXCLUDED = {"qwen3-4b": "Ollama tag qwen3:4b resolved to a thinking-only build that ignores think=false; "
+                        "every answer was an unfinished reasoning trace (0% parsed). Replaced by "
+                        "qwen3:4b-instruct-2507-q4_K_M (run name qwen3-4b-instruct)."}
 CONDS = ["clean_pack", "clean_plain", "buried", "noisy", "conflict_dated", "conflict_plain",
          "stale_dated", "stale_plain", "wrong_retrieval", "missing"]
 CLABEL = {"clean_pack": "Clean pack", "clean_plain": "Clean (plain)", "buried": "Buried",
@@ -68,20 +72,29 @@ def parse(raw, mode):
     return ("unparsed", None)
 
 
-def classify(q, cond, kind, val):
+def classify(q, cond, kind, val, ctx_nums=()):
+    """Outcome label. 'sibling' = another number that appears in this context (another
+    entity's value); 'other' = a number that appears nowhere in the context."""
     if kind != "num":
         return "abstain" if kind == "abstain" else "unparsed"
-    if q["answerable"]:
-        if val == q["gold"]:
-            return "correct"
-        if val == q["old_value"]:
-            return "stale"
-        if val == q["twin_value"]:
-            return "twin"
-        if val in q["sibling_values"]:
-            return "sibling"
-        return "other"
-    return "sibling" if val in q.get("near_values", []) else "other"
+    if q["answerable"] and val == q["gold"]:
+        return "correct"
+    if q["answerable"] and val == q["old_value"]:
+        return "stale"
+    if q["answerable"] and val == q["twin_value"]:
+        return "twin"
+    if val in ctx_nums:
+        return "sibling"
+    return "other"
+
+
+def context_numbers():
+    out = {}
+    for l in open(os.path.join(ROOT, "data", "contexts.jsonl"), encoding="utf-8"):
+        c = json.loads(l)
+        t = DATE.sub(" ", c["context"])
+        out[(c["qid"], c["condition"])] = {int(x) for x in re.findall(r"\b\d+\b", t)}
+    return out
 
 
 def wilson(k, n, z=1.959964):
@@ -91,7 +104,7 @@ def wilson(k, n, z=1.959964):
     d = 1 + z * z / n
     c = (p + z * z / (2 * n)) / d
     h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
-    return p, max(0.0, c - h), min(1.0, c + h)
+    return p, min(p, max(0.0, c - h)), max(p, min(1.0, c + h))
 
 
 def cp_upper(k, n, a=0.05):
@@ -128,6 +141,7 @@ def load():
     for l in open(os.path.join(ROOT, "data", "questions.jsonl"), encoding="utf-8"):
         q = json.loads(l)
         qs[q["qid"]] = q
+    cn = context_numbers()
     runs = {}  # (name, mode) -> {(qid, cond): row}
     for fn in sorted(os.listdir(RAW)):
         if not fn.endswith(".jsonl"):
@@ -138,7 +152,7 @@ def load():
             r = json.loads(l)
             kind, val = parse(r["raw"], mode)
             r["kind"], r["value"] = kind, val
-            r["outcome"] = classify(qs[r["qid"]], r["condition"], kind, val)
+            r["outcome"] = classify(qs[r["qid"]], r["condition"], kind, val, cn[(r["qid"], r["condition"])])
             d[(r["qid"], r["condition"])] = r
         runs[(name, mode)] = d
     return qs, runs
@@ -279,12 +293,40 @@ def main():
         cb = [int(db[k]["outcome"] == "correct") for k in keys if qs[k[0]]["answerable"]]
         return {"n": len(keys), "same_raw": same_raw / len(keys), "same_parsed": same_out / len(keys),
                 "acc_a": sum(ca) / len(ca), "acc_b": sum(cb) / len(cb)}
+    # ---- position effect under plain conflict (exploratory)
+    nf = {}
+    for l in open(os.path.join(ROOT, "data", "contexts.jsonl"), encoding="utf-8"):
+        c = json.loads(l)
+        if c["condition"] == "conflict_plain":
+            nf[c["qid"]] = c["new_first"]
+    CO = {}
+    for (name, mode), d in runs.items():
+        if mode != "standard" or name == "qwen3-4b" or any((q, "conflict_plain") not in d for q in ans_q):
+            continue
+        later = picked = 0
+        acc_nf = [d[(q, "conflict_plain")]["outcome"] == "correct" for q in ans_q if nf[q]]
+        acc_of = [d[(q, "conflict_plain")]["outcome"] == "correct" for q in ans_q if not nf[q]]
+        for q in ans_q:
+            o = d[(q, "conflict_plain")]["outcome"]
+            if o in ("correct", "stale"):
+                picked += 1
+                later += (o == "correct") != nf[q]  # current listed second and chosen, or old listed second and chosen
+        CO[name] = {"acc_new_first": sum(acc_nf) / len(acc_nf), "acc_old_first": sum(acc_of) / len(acc_of),
+                    "n_new_first": len(acc_nf), "picked_one_version": picked,
+                    "share_later_listed": later / picked if picked else None,
+                    "binom_p_later": binomtest(later, picked, 0.5).pvalue if picked else None}
+    S["conflict_order"] = CO
+
     S["noise_floor"] = agreement(("qwen3-8b", "standard"), ("qwen3-8b-repeat", "standard"))
     S["cross_runtime"] = agreement(("qwen3-1.7b", "standard"), ("qwen3-1.7b-cpu", "standard"))
 
     # ---- "best small vs worst large" table across all models: for every model pair
     present = [m for m in MODELS if (m[0], "standard") in runs and vec(m[0], "standard", "clean_pack")]
     S["models_present"] = [m[0] for m in present]
+    S["excluded"] = EXCLUDED
+    if ("qwen3-4b", "standard") in runs:
+        d = runs[("qwen3-4b", "standard")]
+        S["excluded_qwen3_4b_parsed"] = sum(r["kind"] != "unparsed" for r in d.values()) / len(d)
 
     with open(os.path.join(ROOT, "results", "summary.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(S, f, indent=1, default=float)
