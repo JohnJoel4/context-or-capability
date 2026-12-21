@@ -9,4 +9,15 @@ license: MIT
 date-released: 2026-12-21
 version: 1.0.0
 repository-code: "https://github.com/JohnJoel4/context-or-capability"
+preferred-citation:
+  type: article
+  title: "Context or Capability? Does Better Context Beat a Bigger Model?"
+  authors:
+    - family-names: Mota
+      given-names: John Joel
+  year: 2026
+  publisher:
+    name: Zenodo
+  doi: "10.5281/zenodo.25470063"
+  url: "https://doi.org/10.5281/zenodo.25470063"
 keywords: [context engineering, retrieval-augmented generation, long context, knowledge conflicts, abstention, small language models, LLM evaluation]
