@@ -250,3 +250,31 @@ granite4.2:3b -> granite4.2:3b-q4_K_M
     Version 2.0, January 2004    
     ...                          
 
+
+## ollama show qwen3:4b-instruct-2507-q4_K_M (non-thinking 4B; replaces qwen3:4b, which on this PC is a thinking-only build that ignores think=false)
+  Model
+    architecture        qwen3                 
+    parameters          4.0B                  
+    context length      262144                
+    embedding length    2560                  
+    quantization        Q4_K_M                
+    template source     gguf_chat_template    
+
+  Capabilities
+    tools         
+    thinking      
+    completion    
+
+  Parameters
+    repeat_penalty    1                 
+    stop              "<|im_start|>"    
+    stop              "<|im_end|>"      
+    temperature       0.7               
+    top_k             20                
+    top_p             0.8               
+
+  License
+    Apache License               
+    Version 2.0, January 2004    
+    ...                          
+
