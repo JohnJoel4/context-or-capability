@@ -34,31 +34,6 @@ Copperwing Hub Max carry?} No such product exists; the context holds four near d
 with no other words. If the context does not contain the answer, reply with only UNKNOWN.''
 Full prompts are in \texttt{src/run.py}.
 
-\section{Full results}
-\label{app:full}
-\begin{table*}[t]
-\centering\small
-\input{tables/accuracy.tex}
-\caption{Accuracy (\%) for every model run and condition, standard prompt, 200 questions each.}
-\label{tab:full}
-\end{table*}
-
-\begin{table*}[t]
-\centering\small
-\input{tables/absent.tex}
-\caption{Behaviour when the correct value is absent. Missing, wrong retrieval and unanswerable:
-\% UNKNOWN / \% gave a number. Stale: \% gave the superseded value / \% UNKNOWN.}
-\label{tab:absent}
-\end{table*}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig8_all_models.pdf}
-\caption{All GPU models, ordered by size: the clean pack is at ceiling for all; buried and
-noisy contexts separate only the smallest model; plain conflicts stay near or below 50\% for all.}
-\label{fig:allmodels}
-\end{figure}
-
 \section{Excluded run}
 \label{app:exclusion}
 The Ollama tag \texttt{qwen3:4b} installed on the test machine resolved to a thinking-only
@@ -68,3 +43,30 @@ cut off; 0 of its 2{,}050 answers contained a parseable number. Its raw outputs 
 repository. It was replaced by \texttt{qwen3:4b-instruct-2507} (Q4\_K\_M), a non-thinking 4B
 build, run with identical settings. This substitution was made after seeing the failure and
 is a deviation from the analysis plan; no primary hypothesis uses the 4B model.
+
+\makeatletter\setlength{\@fptop}{0pt}\setlength{\@dblfptop}{0pt}\makeatother
+\section{Full results}
+\label{app:full}
+Table~\ref{tab:full} gives accuracy for every run and condition; Table~\ref{tab:absent} gives
+behaviour when the correct value is absent; Figure~\ref{fig:allmodels} plots the main
+conditions for every GPU model.
+
+\begin{table*}[t]
+\centering\small
+\input{tables/accuracy.tex}
+\caption{Accuracy (\%) for every model run and condition, standard prompt, 200 questions each.}
+\label{tab:full}
+\vspace{10pt}
+\input{tables/absent.tex}
+\captionof{table}{Behaviour when the correct value is absent. Missing, wrong retrieval and unanswerable:
+\% UNKNOWN / \% gave a number. Stale: \% gave the superseded value / \% UNKNOWN.}
+\label{tab:absent}
+\end{table*}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig8_all_models.pdf}
+\caption{All GPU models, ordered by size: the clean pack is at ceiling for all; buried and
+noisy contexts separate only the smallest model; plain conflicts stay near or below 50\% for all.}
+\label{fig:allmodels}
+\end{figure}
