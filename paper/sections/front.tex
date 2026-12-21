@@ -1,0 +1,82 @@
+\section{Introduction}
+
+When a deployed language model gives a wrong answer about an organisation's own
+policies, products or decisions, two explanations compete. One is \emph{capability}:
+the model is too small or too weak to read, reason and answer reliably, and a bigger
+model would fix it. The other is \emph{context}: the model was never given the right
+information in a usable form. The relevant fact was missing, buried, surrounded by
+look-alike text, out of date, contradicted by an older version, or the retriever
+returned the wrong document. The distinction matters in practice. Buying a larger
+model costs money and latency, whereas fixing the context pipeline (curation, deduplication,
+versioning, dating and source-tagging of documents) is an engineering problem with a
+different owner.
+
+Each of these context failures has been studied on its own: position effects in long
+inputs \citep{liu-etal-2024-lost,hsieh-etal-2024-ruler}, distraction by irrelevant
+text \citep{shi-etal-2023-distracted,yoran-etal-2024-robust}, conflicts between
+sources or between context and model memory
+\citep{xie-etal-2024-chameleon,xu-etal-2024-knowledge,wu-etal-2024-clasheval},
+outdated knowledge \citep{vu-etal-2024-freshllms}, and robustness of retrieval-augmented
+generation to noise and missing evidence \citep{chen-etal-2024-rgb}. What is less often
+measured is the direct trade-off a practitioner faces: \emph{for a fixed question, is
+it worth more to improve the context or to enlarge the model?}
+
+We test this with a deliberately simple, fully controlled design. We build a fictional
+company knowledge base, so no model can know any answer from pre-training, and ask
+questions with single-integer answers that are scored exactly. We then hold each
+question fixed and vary only the context it comes with, one condition per failure type,
+and run seven open models from 1.7B to 9B parameters locally on a consumer laptop GPU,
+plus a CPU cross-check. Our hypotheses, tests and scoring rules were committed to the
+repository before any full run.
+
+\paragraph{Contributions.}
+(1) A small, reproducible benchmark (200 answerable and 50 unanswerable questions,
+11 context conditions) that isolates context quality from model size.
+(2) A pre-registered comparison of a small model with a clean context pack against
+a larger model under six degraded contexts.
+(3) A breakdown of which failures a larger model repairs and which it cannot, with error
+types that say \emph{why} each answer was wrong.
+(4) Two cheap mitigations: dated, source-tagged documents for version conflicts, and an
+``list missing information first'' prompt for unanswerable questions.
+All code, data, raw model outputs and analysis scripts are released.
+
+\section{Related Work}
+
+\paragraph{Long and noisy context.}
+\citet{liu-etal-2024-lost} showed that models use information at the start and end of
+a long input better than information in the middle; RULER \citep{hsieh-etal-2024-ruler}
+found that effective context length is often far below the advertised one.
+\citet{shi-etal-2023-distracted} showed that adding irrelevant sentences to arithmetic
+problems sharply lowers accuracy, and \citet{yoran-etal-2024-robust} that irrelevant
+retrieved passages can hurt retrieval-augmented models.
+The RGB benchmark \citep{chen-etal-2024-rgb} separates noise robustness, negative
+rejection (declining when no evidence is retrieved), information integration and
+counterfactual robustness.
+
+\paragraph{Conflicts and staleness.}
+\citet{xie-etal-2024-chameleon} studied when models follow external evidence versus their
+own memory, and \citet{wu-etal-2024-clasheval} quantified this tug-of-war; the survey of
+\citet{xu-etal-2024-knowledge} classifies context--memory, inter-context and intra-memory
+conflicts. FreshQA \citep{vu-etal-2024-freshllms} measured how answers go out of date and
+how search augmentation helps. Our conflict conditions are inter-context conflicts between
+two versions of the same company document; because the facts are fictional, model memory
+plays no role.
+
+\paragraph{Retrieval versus scale.}
+\citet{mallen-etal-2022-trust} found that retrieval helps most for less popular facts and
+that retrieval-augmented smaller models can outperform much larger unaided ones. The
+recent ``context engineering'' framing \citep{mei-etal-2025-context} treats the design of
+what enters the context window as a discipline in its own right. Our study is a narrow,
+controlled test of that idea at small scale.
+
+\paragraph{Abstention.}
+Surveys of abstention \citep{wen-etal-2025-know} and AbstentionBench
+\citep{kirichenko-etal-2025-abstentionbench} show that models often answer questions they
+should decline, and that reasoning-oriented models can be worse at it. Our add-on prompt
+tests whether asking a model to list missing information first changes this.
+
+\paragraph{Positioning.}
+None of the individual effects we measure is new. The contribution is to measure them
+side by side, on the same questions, against model scale, with exact scoring and
+pre-registered tests. We frame the study as a controlled replication and synthesis, not a
+discovery.

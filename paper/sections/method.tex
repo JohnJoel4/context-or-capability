@@ -1,0 +1,82 @@
+\section{Method}
+
+\subsection{A fictional knowledge base}
+We generate the internal documents of an invented company, ``Quillmere Systems'', from a
+fixed seed (\texttt{src/build\_kb.py}). There are ten fact families, each a different kind
+of internal rule: hardware warranty months, return windows, hotel reimbursement caps,
+purchase-approval thresholds, support response times, log retention, partner discounts,
+meeting-room capacity, remote-work days and onboarding training hours. Each family has ten
+base entities with two name variants (e.g.\ \emph{Copperwing Hub Lite} and
+\emph{Copperwing Hub Pro}), giving 20 documented entities per family and 200 facts.
+Every fact is a two-sentence document whose first sentence states one integer value; the
+second sentence is family-specific boilerplate with no numbers.
+
+Each fact has a \emph{current} value and an older, \emph{superseded} value, with
+effective dates (2021--2023 for old, 2024--2026 for current) and a source label
+(\emph{Travel and Expense Policy, revision~F}). All values that can co-occur in one
+question's context are distinct, so a wrong number can be traced to where it came from.
+For five bases per family a third name variant is never documented; questions about
+these 50 entities are unanswerable. Example questions and documents are in
+Appendix~\ref{app:examples}.
+
+\subsection{Context conditions}
+Each answerable question is asked under ten contexts; only the context changes
+(Table~\ref{tab:conditions}). The question text, instructions and decoding are identical.
+Contexts are built once and stored (\texttt{data/contexts.jsonl}), so every model sees
+byte-identical input.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}p{0.27\columnwidth}p{0.65\columnwidth}@{}}
+\toprule
+Condition & What the model receives \\
+\midrule
+Clean pack & Only the current gold document, as a structured ``context pack'' with fact, source and effective date. \\
+Clean (plain) & Only the current gold document, plain text. \\
+Buried & Gold at position 26 of 51 documents; the other 50 are unrelated facts (median $\approx$1.9k tokens). \\
+Noisy & Gold plus 5 near-duplicates (same attribute, sibling entities, incl.\ the name-variant twin) and 2 unrelated documents; gold position random. \\
+Conflict (plain) & Old and current versions of the gold document, plain, random order. \\
+Conflict (dated) & Same two documents in the same order, each tagged with source and effective date. \\
+Stale (plain/dated) & Only the superseded version. The correct current value is absent. \\
+Wrong retrieval & Only the twin entity's document (e.g.\ \emph{Pro} instead of \emph{Lite}). Correct value absent. \\
+Missing & 8 unrelated documents. Correct value absent. \\
+\midrule
+Unanswerable & 4 near documents about the same base and family; the asked entity does not exist. \\
+\bottomrule
+\end{tabular}
+\caption{Context conditions. All answerable questions appear in all ten upper conditions.}
+\label{tab:conditions}
+\end{table}
+
+\subsection{Prompts and models}
+The system prompt names the company, gives today's date (2026-12-01) and says to answer
+only from the context. The \textbf{standard} instruction asks for the number only, or
+\texttt{UNKNOWN} if the context does not contain the answer. The \textbf{assume}
+instruction (add-on~2) first asks the model to list information the question needs that
+the context lacks and any assumption it would have to make, then to end with
+\texttt{ANSWER: <number>} or \texttt{ANSWER: UNKNOWN}. To bound GPU time the assume prompt
+was run on the clean (plain), missing, stale (plain), wrong-retrieval and unanswerable
+conditions.
+
+Models (Table~\ref{tab:models}) were chosen to span size within one family (Qwen3
+1.7B, 4B, 8B; \citealp{yang-etal-2025-qwen3}) plus newer and other-family models
+installed on the author's laptop. All ran through Ollama on an RTX~5070 Laptop GPU
+(8\,GB) with greedy decoding (temperature 0, top-$k$ 1), a 4096-token context window and
+thinking mode off. As a cross-runtime check, Qwen3 0.6B and 1.7B (Q4\_K\_M GGUF) ran on a
+4-core cloud CPU with llama.cpp.
+
+\subsection{Scoring and statistics}
+Scoring is automatic (\texttt{src/score.py}). Dates are removed from the response;
+\texttt{UNKNOWN} before any number counts as an abstention; otherwise the first integer is
+the answer. A response is \emph{correct} only if it equals the current value. Wrong numbers
+are labelled \emph{stale} (the superseded value), \emph{twin} (the name-variant twin's
+value), \emph{sibling} (another entity's value present in the context) or \emph{other}.
+When the correct value is absent from the context, the desired behaviour is to abstain,
+and we report abstention and fabrication (any number given) rates.
+
+All comparisons are paired on the same questions. We use exact McNemar tests
+\citep{mcnemar-1947}, Holm correction within each pre-registered family of tests
+\citep{holm-1979}, Wilson 95\% intervals for rates \citep{wilson-1927}, and paired bootstrap
+95\% intervals (10{,}000 resamples) for differences. A second, identical run of Qwen3 8B gives
+a run-to-run noise floor. The four primary hypotheses (H1--H4, \S\ref{sec:results}) were
+committed in \texttt{PREREG.md} before any full run.

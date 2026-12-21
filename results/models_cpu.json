@@ -1,0 +1,13 @@
+{
+ "qwen3-0.6b-cpu": {
+  "file": "Qwen3-0.6B-Q4_K_M.gguf",
+  "source": "Docker Hub ai/qwen3:0.6b-q4_K_M (repackaged unsloth/Qwen3-0.6B-GGUF)",
+  "sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a"
+ },
+ "qwen3-1.7b-cpu": {
+  "file": "Qwen3-1.7B-Q4_K_M.gguf",
+  "source": "Docker Hub ai/qwen3:1.7b-q4_K_M",
+  "sha256": "b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897"
+ },
+ "runtime": "llama-cpp-python 0.3.38, 4 CPU threads, n_ctx 4096, greedy"
+}
